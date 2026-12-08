@@ -15,10 +15,15 @@
 <body>
 <script>
   // Shows a Google Apps Script web app full screen inside a frame.
-  // Everything it needs comes after the # in the address, which browsers never send to a server:
+  // Everything it needs comes after the # in the address, which browsers never send to a server.
+  // Either form works:
   //   index.html#d=<deployment id>&k=<key>
-  var p = new URLSearchParams(location.hash.slice(1));
-  var d = p.get('d'), k = p.get('k');
+  //   index.html#https://script.google.com/macros/s/<deployment id>/exec?k=<key>   (the app's own address pasted after #)
+  var h = location.hash.slice(1);
+  if (/%2F/i.test(h) && h.indexOf('/') < 0) h = decodeURIComponent(h);
+  var p = new URLSearchParams(h.indexOf('?') >= 0 ? h.slice(h.indexOf('?') + 1) : h);
+  var d = p.get('d') || ((h.match(/\/s\/([A-Za-z0-9_-]+)\/(exec|dev)/) || [])[1]);
+  var k = p.get('k');
   if (!/^[A-Za-z0-9_-]+$/.test(d || '') || !k) {
     document.body.innerHTML = '<p>Nothing to show.</p>';
   } else {
